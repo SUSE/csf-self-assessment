@@ -11,7 +11,9 @@
 // Load stays WITHIN the mode (facilitator: feed the merge; fill: replace the
 // assessment); Reset is the only way to switch modes. The pure-core clock seam
 // holds: a merge anchor's `createdAt` is passed in as `now`, never read here.
+import type { z } from 'zod';
 import {
+  DraftWorkbookSchema,
   WorkbookSchema,
   WorkbookAssessmentSchema,
   AssessmentSchema,
@@ -63,6 +65,22 @@ function firstIssue(message: string | undefined): string {
   return message ?? 'schema error';
 }
 
+function draftIssuesRefusal(name: string, issues: z.ZodIssue[]): string {
+  const count = issues.length;
+  const issueText = count === 1 ? '1 authoring issue' : `${count} authoring issues`;
+  const first = issues[0]?.message?.replace(/\.$/, '');
+  const example = first ? ` (e.g. ${first})` : '';
+  return `“${name}” is a workbook draft with ${issueText}${example}: workbooks with issues cannot be used for assessments. Open it in author.html to review and fix all issues before loading.`;
+}
+
+function embeddedDraftIssuesRefusal(name: string, issues: z.ZodIssue[]): string {
+  const count = issues.length;
+  const issueText = count === 1 ? '1 authoring issue' : `${count} authoring issues`;
+  const first = issues[0]?.message?.replace(/\.$/, '');
+  const example = first ? ` (e.g. ${first})` : '';
+  return `“${name}” carries a workbook draft with ${issueText}${example}: workbooks with issues cannot be used for assessments. Open it in author.html to review and fix all issues before loading.`;
+}
+
 // The version-mismatch refusal, shared by every artifact that embeds a workbook.
 function integrityRefusal(name: string, integrity: Extract<IntegrityResult, { ok: false }>): string {
   return `Refusing “${name}”: it records ${integrity.declared.id}@${integrity.declared.version} but carries a ${integrity.embedded.id}@${integrity.embedded.version} workbook. Version mismatches are not opened.`;
@@ -82,6 +100,18 @@ export function decideLoad(input: LoadInput): LoadOutcome {
     const sniff = sniffPayload(data);
     if (sniff.hasLegacyGrain || sniff.version === '1.0') {
       return { kind: 'error', message: legacyVersionRefusal(name) };
+    }
+    const draft = DraftWorkbookSchema.safeParse(data);
+    if (draft.success) {
+      return { kind: 'error', message: draftIssuesRefusal(name, workbook.error.issues) };
+    }
+    if (typeof data === 'object' && data !== null && 'workbook' in data) {
+      const embedded = (data as Record<string, unknown>).workbook;
+      const embeddedDraft = DraftWorkbookSchema.safeParse(embedded);
+      const embeddedWb = WorkbookSchema.safeParse(embedded);
+      if (embeddedDraft.success && !embeddedWb.success) {
+        return { kind: 'error', message: embeddedDraftIssuesRefusal(name, embeddedWb.error.issues) };
+      }
     }
   }
 
