@@ -5,6 +5,8 @@
   import BookOpen from '@lucide/svelte/icons/book-open';
   import Download from '@lucide/svelte/icons/download';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
+  import { participantState } from '@csf/platform/participant-storage';
+  import { facilitatorState } from '@csf/platform/facilitator-storage';
   import type { Facilitator } from './facilitator/facilitator.svelte';
   import type { Fill } from './fill/fill.svelte';
   import type { Load } from './load.svelte';
@@ -23,11 +25,13 @@
   const merge = $derived(facilitator.merge);
   let confirmResetOpen = $state(false);
 
-  // Wipes every key this browser stored, then reloads. `csf-theme` self-heals on
-  // reload, so a reset keeps the theme.
+  // Clears stored participant and facilitator data while keeping the user's
+  // chosen theme and palette preferences, then reloads to a clean slate.
   function resetApp(): void {
     try {
-      localStorage.clear();
+      participantState.clear();
+      facilitatorState.clear();
+      history.replaceState(null, '');
     } catch {
       // Best-effort — if storage is unavailable there was nothing to clear.
     }
