@@ -220,6 +220,82 @@ describe('decideLoad — the artifact + mode choose the action', () => {
       expect(decide({ hello: 'world' }, 'empty').kind).toBe('error');
     });
 
+    it('warns specifically when loading a workbook draft that has authoring issues (e.g. empty questions)', () => {
+      const draftWithEmptyQuestions = {
+        ...JSON.parse(JSON.stringify(wb)),
+        objectives: [
+          {
+            id: 'O1',
+            name: 'One',
+            weight: 100,
+            questions: [],
+          },
+        ],
+      };
+
+      for (const mode of ['empty', 'facilitator', 'fill'] as const) {
+        const out = decide(draftWithEmptyQuestions, mode);
+        expect(out).toEqual({
+          kind: 'error',
+          message:
+            '“f.json” is a workbook draft with 1 authoring issue (e.g. Add at least one question to this objective): workbooks with issues cannot be used for assessments. Open it in author.html to review and fix all issues before loading.',
+        });
+      }
+    });
+
+    it('reports multiple issues count when draft has several issues', () => {
+      const draftWithMultipleIssues = {
+        ...JSON.parse(JSON.stringify(wb)),
+        objectives: [
+          {
+            id: 'O1',
+            name: 'One',
+            weight: 80, // R1: weights must sum to 100
+            questions: [], // Field: at least one question
+          },
+        ],
+      };
+
+      const out = decide(draftWithMultipleIssues, 'empty');
+      expect(out.kind).toBe('error');
+      if (out.kind === 'error') {
+        expect(out.message).toContain('workbook draft with 2 authoring issues');
+        expect(out.message).toContain('author.html');
+      }
+    });
+
+    it('warns specifically when an artifact carries an embedded workbook draft with issues', () => {
+      const waWithDraftWorkbook = {
+        schemaVersion: '2.0',
+        meta: {
+          id: 'wa-1',
+          estate: 'Acme',
+          workbookId: 'w',
+          workbookVersion: '1',
+          createdAt: '2026-08-02T00:00:00Z',
+        },
+        workbook: {
+          ...JSON.parse(JSON.stringify(wb)),
+          objectives: [
+            {
+              id: 'O1',
+              name: 'One',
+              weight: 100,
+              questions: [],
+            },
+          ],
+        },
+        parties,
+      };
+
+      const out = decide(waWithDraftWorkbook, 'empty');
+      expect(out.kind).toBe('error');
+      if (out.kind === 'error') {
+        expect(out.message).toContain('carries a workbook draft with 1 authoring issue');
+        expect(out.message).toContain('author.html');
+      }
+    });
+
     it('refuses a legacy file using grain format with guidance to use migrator.html', () => {
       const legacyWb = {
         meta: { id: 'w', version: '1', title: 'W' },
