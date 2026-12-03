@@ -73,86 +73,87 @@
 </script>
 
 <Tooltip.Provider delayDuration={300}>
-  <div class="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
-    <div class="flex items-center gap-1">
-      {#each tabs as s (s)}
-        <SectionTab
-          section={s}
-          active={section === s}
-          disabled={disabledSections.includes(s)}
-          onclick={() => onSection(s)}
-        />
-      {/each}
-      {#if onReport || onRecommendations || onRead}
-        <!-- Past a divider: none is a section. Destinations first, then Print,
-     which is an action and never reads as current. -->
+  <div class="flex w-full flex-col gap-y-2 py-2">
+    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+      <div class="flex flex-wrap items-center gap-1">
+        {#each tabs as s (s)}
+          <SectionTab
+            section={s}
+            active={section === s}
+            disabled={disabledSections.includes(s)}
+            onclick={() => onSection(s)}
+          />
+        {/each}
+        {#if onReport || onRecommendations || onRead}
+          <!-- Past a divider: none is a section. Destinations first, then Print,
+       which is an action and never reads as current. -->
+          <div class="mx-1.5 h-6 w-px bg-border"></div>
+          {#if onRead}
+            <HeaderIconButton
+              label="Dashboard"
+              Icon={LayoutDashboard}
+              active={readOpen}
+              onclick={onRead}
+            />
+          {/if}
+          {#if onRecommendations}
+            <HeaderIconButton
+              label="Recommendations"
+              Icon={Lightbulb}
+              active={recommendationsOpen}
+              onclick={onRecommendations}
+            />
+          {/if}
+          {#if onReport}
+            <HeaderIconButton label="Print report" Icon={Printer} onclick={onReport} />
+          {/if}
+        {/if}
+        <!-- Help CLOSES the section row past a divider (author stage-header parity):
+       it is a mode, not a destination, so it never sits among the tabs. -->
         <div class="mx-1.5 h-6 w-px bg-border"></div>
-        {#if onRead}
-          <HeaderIconButton
-            label="Dashboard"
-            Icon={LayoutDashboard}
-            active={readOpen}
-            onclick={onRead}
-          />
+        <HelpToggle />
+
+        {#if hasQuestions}
+          <div class="flex items-center gap-1">
+            <div class="mr-1.5 h-6 w-px bg-border"></div>
+            {#if navLead}{@render navLead()}{/if}
+            <SectionTab
+              section="questions"
+              active={section === 'questions'}
+              disabled={disabledSections.includes('questions')}
+              onclick={() => onSection('questions')}
+            />
+          </div>
         {/if}
-        {#if onRecommendations}
-          <HeaderIconButton
-            label="Recommendations"
-            Icon={Lightbulb}
-            active={recommendationsOpen}
-            onclick={onRecommendations}
-          />
-        {/if}
-        {#if onReport}
-          <HeaderIconButton label="Print report" Icon={Printer} onclick={onReport} />
-        {/if}
+      </div>
+
+      {#if activeClaim || participant}
+        <div class="ml-auto flex min-w-0 flex-col items-end gap-0.5">
+          {#if activeClaim}
+            <!-- The claim you're answering is current CONTEXT, not a good/done outcome —
+         so it's a neutral `bg-accent` chip (the same "current" language the active
+         section tab uses), never `primary` green . -->
+            <span
+              class="inline-flex min-w-0 max-w-[22rem] items-center gap-1.5 rounded-full border border-border bg-accent px-2.5 py-1 text-xs font-medium text-foreground"
+              title="Active claim — {activeClaim}"
+            >
+              <CircleDot class="size-3 shrink-0 text-muted-foreground" />
+              <span class="truncate">{activeClaim}</span>
+            </span>
+          {/if}
+          {#if participant}
+            <p class="truncate text-xs text-muted-foreground">{participant}</p>
+          {/if}
+        </div>
       {/if}
-      <!-- Help CLOSES the section row past a divider (author stage-header parity):
-     it is a mode, not a destination, so it never sits among the tabs. -->
-      <div class="mx-1.5 h-6 w-px bg-border"></div>
-      <HelpToggle />
     </div>
 
-    {#if hasQuestions}
-      <div class="flex items-center gap-1">
-        <div class="mr-1.5 h-6 w-px bg-border"></div>
-        {#if navLead}{@render navLead()}{/if}
-        <SectionTab
-          section="questions"
-          active={section === 'questions'}
-          disabled={disabledSections.includes('questions')}
-          onclick={() => onSection('questions')}
-        />
-      </div>
-    {/if}
-
     {#if nav}
-      <!-- Grow into the toolbar's free space and center the breadcrumb in it, so
-     the nav sits mid-stage rather than crammed against the section tabs.
-     `flex-1` (not `mx-auto`) because the claim block drops its `ml-auto`
-     when nav is present — auto margins would otherwise eat the free space
-     before flex-grow could. -->
-      <div class="flex min-w-0 flex-1 items-center justify-center">
+      <!-- Dedicated full-width row for question navigation: centers the breadcrumb and controls
+           without competing for horizontal space against tabs or active claim roles. -->
+      <div class="flex w-full items-center justify-center border-t border-border/60 pt-2">
         {@render nav()}
       </div>
     {/if}
-
-    <div class="flex min-w-0 flex-col items-end gap-1 {nav ? '' : 'ml-auto'}">
-      {#if activeClaim}
-        <!-- The claim you're answering is current CONTEXT, not a good/done outcome —
-     so it's a neutral `bg-accent` chip (the same "current" language the active
-     section tab uses), never `primary` green . -->
-        <span
-          class="inline-flex min-w-0 max-w-[22rem] items-center gap-1.5 rounded-full border border-border bg-accent px-2.5 py-1 text-xs font-medium text-foreground"
-          title="Active claim — {activeClaim}"
-        >
-          <CircleDot class="size-3 shrink-0 text-muted-foreground" />
-          <span class="truncate">{activeClaim}</span>
-        </span>
-      {/if}
-      {#if participant}
-        <p class="truncate text-xs text-muted-foreground">{participant}</p>
-      {/if}
-    </div>
   </div>
 </Tooltip.Provider>
