@@ -4,10 +4,9 @@
   import type { Chip, FanoutUnit, UnitNoun } from './types';
   import ChipBin from './chip-bin.svelte';
   import {
+    allAnsweredGroups,
+    allNaGroups,
     chipsFor,
-    evidenceIn,
-    lastAnsweredGroup,
-    lastNaGroup,
     renderGroups,
     resolvedCount,
     restingOff,
@@ -93,11 +92,8 @@
   const resolved = $derived(resolvedCount(chips));
   const activeChip = $derived(chips.find((c) => c.key === active) ?? null);
   const tray = $derived(trayCopy(activeChip, unplaced(chips).length, unitNoun));
-  const lastGroup = $derived(lastAnsweredGroup(question, answers));
-  const lastEvidence = $derived(
-    lastGroup === null ? '' : evidenceIn(question, answers, lastGroup.groupId),
-  );
-  const naGroup = $derived(lastNaGroup(question, answers, chips));
+  const answeredGroupList = $derived(allAnsweredGroups(question, answers, chips));
+  const naGroupList = $derived(allNaGroups(question, answers, chips));
 
   function tapChip(c: Chip): void { active = active === c.key ? null : c.key; }
   function placeChip(c: Chip, choice: LadderChoice): void { onPlace(c.target, choice); active = null; }
@@ -214,23 +210,24 @@
         {/snippet}
       </OffLadder>
 
-      {#if lastGroup !== null}
+      {#each answeredGroupList as group (group.groupId)}
         <CommitStrip
-          seal={lastGroup.seal}
-          levelName={sealName(sealLevels, lastGroup.seal)}
-          evidence={lastEvidence}
-          onEvidence={(note) => onEvidence(lastGroup.groupId, note)}
+          seal={group.seal}
+          levelName={sealName(sealLevels, group.seal)}
+          chipLabels={group.chipLabels}
+          evidence={group.evidence}
+          onEvidence={(note) => onEvidence(group.groupId, note)}
         />
-      {/if}
+      {/each}
 
-      {#if naGroup !== null}
+      {#each naGroupList as na (na.groupId)}
         <TextField
-          label={naGroup.label ? `Why doesn’t ${naGroup.label} apply?` : 'Why doesn’t it apply?'}
+          label={na.label ? `Why doesn’t ${na.label} apply?` : 'Why doesn’t it apply?'}
           density="compact"
-          value={naGroup.reason}
-          oninput={(e) => onReason(naGroup.groupId, e.currentTarget.value)}
+          value={na.reason}
+          oninput={(e) => onReason(na.groupId, e.currentTarget.value)}
         />
-      {/if}
+      {/each}
     {/snippet}
   </AnswerColumns>
 

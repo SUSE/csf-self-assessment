@@ -81,6 +81,7 @@ export function lastAnsweredGroup(q: Question, answers: readonly Answer[]): Answ
   let max = -1;
   let id: string | null = null;
   let seal: Seal | null = null;
+  let evidence = '';
   for (const a of answers) {
     if (a.questionId !== q.id || a.state !== 'answered') continue;
     const m = /^g(\d+)$/.exec(a.gesture.groupId);
@@ -89,9 +90,53 @@ export function lastAnsweredGroup(q: Question, answers: readonly Answer[]): Answ
       max = n;
       id = a.gesture.groupId;
       seal = sealOfAnswer(q, a);
+      evidence = a.evidence ?? '';
     }
   }
-  return id === null || seal === null ? null : { groupId: id, seal };
+  return id === null || seal === null ? null : { groupId: id, seal, evidence, chipLabels: [] };
+}
+
+// All distinct answered gesture groups on this question, ordered by SEAL descending (top of ladder down).
+export function allAnsweredGroups(
+  q: Question,
+  answers: readonly Answer[],
+  chips: readonly Chip[],
+): AnsweredGroup[] {
+  const groupMap = new Map<string, { seal: Seal; evidence: string; chipLabels: string[]; num: number }>();
+  for (const a of answers) {
+    if (a.questionId !== q.id || a.state !== 'answered') continue;
+    const seal = sealOfAnswer(q, a);
+    if (seal === null) continue;
+    const gid = a.gesture.groupId;
+    const m = /^g(\d+)$/.exec(gid);
+    const num = m ? Number(m[1]) : 0;
+    const c = chips.find((x) => targetKey(x.target) === targetKey(a.target));
+    const label = c?.label ?? '';
+    const existing = groupMap.get(gid);
+    if (!existing) {
+      groupMap.set(gid, {
+        seal,
+        evidence: a.evidence ?? '',
+        chipLabels: label ? [label] : [],
+        num,
+      });
+    } else {
+      if (label && !existing.chipLabels.includes(label)) {
+        existing.chipLabels.push(label);
+      }
+      if (a.evidence && !existing.evidence) {
+        existing.evidence = a.evidence;
+      }
+    }
+  }
+  return [...groupMap.entries()]
+    .sort((a, b) => b[1].seal - a[1].seal || a[1].num - b[1].num)
+    .map(([groupId, data]) => ({
+      groupId,
+      seal: data.seal,
+      evidence: data.evidence,
+      chipLabels: data.chipLabels,
+    }));
 }
 
 export function evidenceIn(q: Question, answers: readonly Answer[], groupId: string): string {
@@ -126,6 +171,40 @@ export function lastNaGroup(
   const key = target !== null ? targetKey(target) : null;
   const label = key === null ? '' : chips.find((c) => targetKey(c.target) === key)?.label ?? '';
   return { groupId: id, reason, label };
+}
+
+// All distinct n/a gesture groups on this question, ordered by group order.
+export function allNaGroups(
+  q: Question,
+  answers: readonly Answer[],
+  chips: readonly Chip[],
+): NaGroup[] {
+  const groupMap = new Map<string, { reason: string; label: string; num: number }>();
+  for (const a of answers) {
+    if (a.questionId !== q.id || a.state !== 'na') continue;
+    const gid = a.gesture.groupId;
+    const m = /^g(\d+)$/.exec(gid);
+    const num = m ? Number(m[1]) : 0;
+    const c = chips.find((x) => targetKey(x.target) === targetKey(a.target));
+    const label = c?.label ?? '';
+    const existing = groupMap.get(gid);
+    if (!existing) {
+      groupMap.set(gid, {
+        reason: a.reason ?? '',
+        label,
+        num,
+      });
+    } else if (label && !existing.label.includes(label)) {
+      existing.label = existing.label ? `${existing.label}, ${label}` : label;
+    }
+  }
+  return [...groupMap.entries()]
+    .sort((a, b) => a[1].num - b[1].num)
+    .map(([groupId, data]) => ({
+      groupId,
+      reason: data.reason,
+      label: data.label,
+    }));
 }
 
 // Group a bin's chips by parent dimension: a split dimension becomes ONE segmented
