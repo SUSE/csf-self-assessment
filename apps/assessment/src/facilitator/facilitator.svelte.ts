@@ -103,7 +103,11 @@ export class Facilitator {
       this.workbookAssessmentId = restored.workbookAssessment;
       if (isTileId(restored.maximised)) this.maximisedTile = restored.maximised;
     }
-    if (isFacilitatorSection(section)) this.section = section;
+    if (isFacilitatorSection(section)) {
+      this.section = section;
+    } else if (this.workbook && !this.estate.trim() && !this.workbookAssessmentId) {
+      this.section = 'setup';
+    }
     // Mirror on every change. Nothing imported → cleared, which is
     // also how an import overrides what a previous one stored.
     $effect(() => {
@@ -142,11 +146,12 @@ export class Facilitator {
     this.merge.reset();
   }
 
-  // Import a bare workbook: seed the default roster and start the walk.
+  // Import a bare workbook: seed the default roster and start the walk at setup.
   enter(workbook: Workbook): void {
     this.clear();
     this.workbook = workbook;
     this.parties = defaultParties(workbook);
+    this.section = 'setup';
   }
 
   // The estate of RECORD, read-only: its embedded workbook, roster, answers and

@@ -30,12 +30,11 @@ graph TD
 The facilitator prepares the assessment before the workshop:
 
 1. Open the **Assessment** application.
-2. Load the **Workbook** JSON file.
-3. Open the **Setup** section.
-4. Enter the name of the cloud estate.
-5. Add the assessed organisation as the primary party.
-6. Add known third-party providers and select the dimensions they serve.
-7. Click **Export workbook-assessment** to save the file.
+2. Load the **Workbook** JSON file (the application opens the **Setup** section automatically).
+3. Enter the name of the cloud estate.
+4. Add the assessed organisation as the primary party.
+5. Add known third-party providers and select the dimensions they serve.
+6. Click **Export workbook-assessment** to save the file.
 
 ## Step 2: Participant Fill (Participant)
 
