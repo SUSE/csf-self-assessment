@@ -41,7 +41,12 @@ export type RenderGroup =
 // The unit noun for the tray count, e.g. { one: 'dimension', many: 'dimensions' }.
 export type UnitNoun = { one: string; many: string };
 export type TrayCopy = { title: string; hint: string };
-// The most recent answered gesture group on this question, and its seal.
-export type AnsweredGroup = { groupId: string; seal: Seal };
-// The most recent n/a gesture group, its reason, and the chip it named.
+// An answered gesture group on this question, its seal, current evidence, and associated chips.
+export type AnsweredGroup = {
+  groupId: string;
+  seal: Seal;
+  evidence: string;
+  chipLabels: string[];
+};
+// An n/a gesture group, its reason, and the chip(s) it named.
 export type NaGroup = { groupId: string; reason: string; label: string };

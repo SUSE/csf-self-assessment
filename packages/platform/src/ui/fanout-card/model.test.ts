@@ -4,6 +4,8 @@ import type { Answer, Question, Seal, Target } from '../../schema';
 import { questionOf, targetKey } from '../../assessment';
 import type { Chip, FanoutUnit } from './types';
 import {
+  allAnsweredGroups,
+  allNaGroups,
   chipsFor,
   evidenceIn,
   lastAnsweredGroup,
@@ -204,7 +206,7 @@ describe('lastAnsweredGroup / evidenceIn', () => {
       answeredWithEvidence(dim('platform'), 3, 'g3', 'the runbook'),
       answered(stratum('compute', 'service'), 1, 'g1'),
     ];
-    expect(lastAnsweredGroup(KILL, answers)).toEqual({ groupId: 'g3', seal: 3 });
+    expect(lastAnsweredGroup(KILL, answers)).toEqual({ groupId: 'g3', seal: 3, evidence: 'the runbook', chipLabels: [] });
     expect(evidenceIn(KILL, answers, 'g3')).toBe('the runbook');
   });
 
@@ -212,6 +214,61 @@ describe('lastAnsweredGroup / evidenceIn', () => {
     const answers = [dontKnow(dim('platform'), 'g1')];
     expect(lastAnsweredGroup(KILL, answers)).toBeNull();
     expect(evidenceIn(KILL, [answered(dim('platform'), 2, 'g3')], 'g3')).toBe('');
+  });
+});
+
+describe('allAnsweredGroups', () => {
+  it('returns all distinct answered groups ordered by SEAL descending with chip labels', () => {
+    const answers = [
+      answered(stratum('compute', 'service'), 1, 'g1'),
+      answeredWithEvidence(dim('platform'), 3, 'g3', 'the runbook'),
+      answeredWithEvidence(stratum('compute', 'hardware'), 3, 'g3', 'the runbook'),
+    ];
+    const chips = chipsFor(KILL, UNITS, answers, [COMPUTE.key]);
+    const groups = allAnsweredGroups(KILL, answers, chips);
+    expect(groups).toHaveLength(2);
+    expect(groups[0]).toEqual({
+      groupId: 'g3',
+      seal: 3,
+      evidence: 'the runbook',
+      chipLabels: [dimensionName('platform'), `${dimensionName('compute')} · hardware`],
+    });
+    expect(groups[1]).toEqual({
+      groupId: 'g1',
+      seal: 1,
+      evidence: '',
+      chipLabels: [`${dimensionName('compute')} · service`],
+    });
+  });
+
+  it('is empty when nothing is answered', () => {
+    expect(allAnsweredGroups(KILL, [dontKnow(dim('platform'), 'g1')], [])).toEqual([]);
+  });
+});
+
+describe('allNaGroups', () => {
+  it('returns all distinct n/a groups with chip labels and reasons', () => {
+    const answers = [
+      notApplicable(stratum('compute', 'chips'), 'g1', 'no silicon'),
+      notApplicable(dim('platform'), 'g2', 'no platform of our own'),
+    ];
+    const chips = chipsFor(KILL, UNITS, answers, []);
+    const groups = allNaGroups(KILL, answers, chips);
+    expect(groups).toHaveLength(2);
+    expect(groups[0]).toEqual({
+      groupId: 'g1',
+      reason: 'no silicon',
+      label: `${dimensionName('compute')} · chips`,
+    });
+    expect(groups[1]).toEqual({
+      groupId: 'g2',
+      reason: 'no platform of our own',
+      label: dimensionName('platform'),
+    });
+  });
+
+  it('is empty when no answer is n/a', () => {
+    expect(allNaGroups(KILL, [answered(dim('platform'), 1, 'g1')], [])).toEqual([]);
   });
 });
 
