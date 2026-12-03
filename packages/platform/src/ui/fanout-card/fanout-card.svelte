@@ -145,6 +145,7 @@
 
 <Panel as="div" bind:ref={cardEl} density="xl" class="space-y-6">
   <QuestionHeader
+    id={question.id}
     {roleName}
     role={question.role}
     materiality={question.defaultMateriality}
