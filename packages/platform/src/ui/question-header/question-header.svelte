@@ -30,6 +30,7 @@
   // GREEN here — the same green as the nav's answered tick — while every non-done
   // state stays muted. Weight (font-medium) is the redundant channel alongside hue.
   type Props = {
+    id?: string;             // raw question id
     roleName: string;        // resolved person name — the loud element
     role: string;            // raw role id — the small muted chip
     materiality: Materiality;
@@ -40,7 +41,7 @@
     onReset?: () => void;    // clear every answer for this question (undefined → no reset control)
     canReset?: boolean;      // false → the reset control is present but disabled
   };
-  let { roleName, role, materiality, text, why, coverage, scopeLabel, onReset, canReset = false }: Props = $props();
+  let { id, roleName, role, materiality, text, why, coverage, scopeLabel, onReset, canReset = false }: Props = $props();
 
   const PROGRESS_LABEL: Record<QuestionCoverage, string> = {
     answered: 'Complete',
@@ -59,6 +60,10 @@
 <header class="space-y-3">
   <div class="flex items-start justify-between gap-3">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+      {#if id}
+        <span class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs font-medium text-foreground/80">{id}</span>
+        <span aria-hidden="true" class="text-muted-foreground/60">·</span>
+      {/if}
       <span class="text-muted-foreground">answering as</span>
       <span class="font-semibold text-foreground">{roleName}</span>
       <span class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs uppercase tracking-wide text-muted-foreground">{role}</span>

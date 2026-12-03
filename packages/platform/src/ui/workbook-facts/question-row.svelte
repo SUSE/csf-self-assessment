@@ -85,12 +85,14 @@
       {#if seal !== undefined}
         <SealBadge {seal} />
       {/if}
-      <span
-        class={cn(
-          'min-w-0 flex-1 text-pretty text-sm leading-6',
-          question.text ? 'text-foreground' : 'italic text-muted-foreground',
-        )}>{question.text || '(untitled question)'}</span
-      >
+      <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span
+          class={cn(
+            'min-w-0 text-pretty text-sm leading-6',
+            question.text ? 'text-foreground' : 'italic text-muted-foreground',
+          )}>{question.text || '(untitled question)'}</span>
+        <span class="font-mono text-2xs text-muted-foreground">{question.id}</span>
+      </span>
     </span>
     <span
       data-question-scope

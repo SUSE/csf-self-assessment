@@ -17,6 +17,7 @@
 
 <div class="space-y-2">
   <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+    <span class="rounded bg-muted px-1.5 py-0.5 font-mono text-3xs font-medium text-foreground/80" title="Question ID">{question.id}</span>
     <span class="rounded bg-accent px-1.5 py-0.5 text-xs text-foreground">{roleName}</span>
     <span class="rounded bg-muted px-1.5 py-0.5 font-mono text-3xs uppercase tracking-wide text-muted-foreground" title="Answering role">{question.role}</span>
     {#if !gates(question.defaultMateriality)}
