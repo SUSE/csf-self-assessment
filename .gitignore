@@ -1,3 +1,6 @@
+# Git work trees to allow to work in different features, fixes, etc., at the same time
+.git-worktrees/
+
 # Directory where interim docs are stored during working sessions
 .docs-interim/
 
