@@ -20,9 +20,9 @@ graph TD
     Final -->|8. Generates| Report[Printable Report & Dashboard]
 ```
 
-1. **The Author:** A domain expert who builds the self-assessment instrument (the Workbook). The Author operates in the **Author** application to define objectives, dimensions, questions, rungs, and recommendations.
-2. **The Participant:** A knowledge owner who answers questions for the cloud estate. The Participant operates in **Fill** mode of the **Assessment** application. They compose claims and answer only what their claims cover.
-3. **The Facilitator:** The workshop manager. The Facilitator operates in the **Assessment** application to prepare the assessment, seed known parties, collect participant files, resolve clashes, and export the finalised assessment.
+1. **The Author:** A domain expert who builds the self-assessment instrument (the Workbook). The Author operates in the **Author** application (`author.html`) to define objectives, dimensions, questions, rungs, and recommendations.
+2. **The Participant:** A knowledge owner who answers questions for the cloud estate. The Participant operates in the **Participant** application (`participant.html`). They compose claims and answer only what their claims cover.
+3. **The Facilitator:** The workshop manager. The Facilitator operates in the **Facilitator** application (`facilitator.html`) to prepare the assessment, seed known parties, collect participant files, resolve clashes, and export the finalised assessment.
 
 ## Two Distinct Outputs
 

@@ -29,7 +29,7 @@ graph TD
 
 The facilitator prepares the assessment before the workshop:
 
-1. Open the **Assessment** application.
+1. Open the **Facilitator** application (`facilitator.html`).
 2. Load the **Workbook** JSON file (the application opens the **Setup** section automatically).
 3. Enter the name of the cloud estate.
 4. Add the assessed organisation as the primary party.
@@ -40,7 +40,7 @@ The facilitator prepares the assessment before the workshop:
 
 Each participant records their own knowledge during the workshop:
 
-1. Open the **Assessment** application and load the **Workbook-Assessment** JSON file.
+1. Open the **Participant** application (`participant.html`) and load the **Workbook-Assessment** JSON file.
 2. Enter your name on the **Overview** tab.
 3. Open **Parties** to add any missing third-party providers.
 4. Open **Claims** and click **+ Claim** to declare what you can speak for. Select your roles and any specific dimensions or parties.
@@ -54,7 +54,7 @@ Each participant records their own knowledge during the workshop:
 
 The facilitator merges participant files to build the estate record:
 
-1. Open the **Assessment** application.
+1. Open the **Facilitator** application (`facilitator.html`).
 2. Load the **Workbook-Assessment** file, then click **Add partial** for each returned file.
 3. **Reconcile Parties:** Resolve duplicate third-party names. Combine identical providers to clean up the exposure map.
 4. **Resolve Clashes:** Resolve disagreements on each unit:
@@ -68,7 +68,7 @@ The facilitator merges participant files to build the estate record:
 
 Once all partials land, the facilitator exports the results:
 
-1. Open the **Dashboard** to review the overall estate readings.
+1. Open the **Dashboard** to review the overall estate readings in `facilitator.html`.
 2. Review the **Staircase** to see which answers bind the SEAL floor and what changes would lift it.
 3. Review the **Exposure Map** to see which third parties serve critical dimensions.
 4. Click **Export final assessment** to save the complete record.

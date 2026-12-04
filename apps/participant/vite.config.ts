@@ -7,21 +7,21 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 
 // The entry is the conventional `index.html`, so the Vite dev server serves the
 // app at `/`. For the production build we rename the emitted single file to
-// `assessment.html` — the offline deliverable name.
-function emitAsAssessmentHtml(): Plugin {
+// `participant.html` — the offline deliverable name.
+function emitAsParticipantHtml(): Plugin {
   return {
-    name: 'emit-assessment-html',
+    name: 'emit-participant-html',
     apply: 'build',
     closeBundle() {
       const from = fileURLToPath(new URL('./dist/index.html', import.meta.url));
-      const to = fileURLToPath(new URL('./dist/assessment.html', import.meta.url));
+      const to = fileURLToPath(new URL('./dist/participant.html', import.meta.url));
       if (existsSync(from)) renameSync(from, to);
     },
   };
 }
 
 export default defineConfig({
-  plugins: [tailwindcss(), svelte({ inspector: true }), viteSingleFile(), emitAsAssessmentHtml()],
+  plugins: [tailwindcss(), svelte({ inspector: true }), viteSingleFile(), emitAsParticipantHtml()],
   // `$lib` is the shadcn-svelte CLI's import alias (see tsconfig.base.json).
   // Mirrored here so a freshly scaffolded platform component builds as-is.
   resolve: {
@@ -30,5 +30,5 @@ export default defineConfig({
     },
   },
 
-  server: { port: 5174, strictPort: true },
+  server: { port: 5175, strictPort: true },
 });

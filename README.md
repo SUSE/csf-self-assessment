@@ -122,9 +122,11 @@ pnpm dev
 ```
 
 - Author: http://localhost:5173/
-- Assessment: http://localhost:5174/
+- Facilitator: http://localhost:5174/
+- Participant: http://localhost:5175/
+- Migrator: http://localhost:5176/
 
-Build the three offline, single-file applications:
+Build the four offline, single-file applications:
 
 ```sh
 pnpm build
@@ -133,7 +135,8 @@ pnpm build
 The outputs are:
 
 - `apps/author/dist/author.html`
-- `apps/assessment/dist/assessment.html`
+- `apps/facilitator/dist/facilitator.html`
+- `apps/participant/dist/participant.html`
 - `apps/migrator/dist/migrator.html`
 
 They can be opened directly from disk or distributed on an internal share. The
@@ -180,7 +183,8 @@ Releases publish automatically when pushing a version tag. See
 .
 ├── apps/
 │   ├── author/              Svelte authoring application
-│   ├── assessment/          Svelte participant and facilitator application
+│   ├── facilitator/         Svelte facilitator application (estate prep, merge, readout)
+│   ├── participant/         Svelte participant application (claims, answers, evidence)
 │   └── migrator/            Svelte standalone file migration tool (v1 grain → v2 scope)
 ├── packages/
 │   └── platform/            Schemas, assessment/merge logic, scoring, analytics,
