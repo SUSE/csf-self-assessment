@@ -26,13 +26,11 @@ export class HelpSession {
   // The card promoted to the top of the panel; null reads in authored order.
   active = $state<string | null>(null);
 
-  constructor(sections: () => RuleSection[]) {
-    this.#sections = sections;
+  constructor(sections: RuleSection[] | (() => RuleSection[])) {
+    this.#sections = typeof sections === 'function' ? sections : () => sections;
   }
 
-  // A thunk, not an array, because one app serves two readers: the assessment
-  // app hands the participant set or the facilitator set depending on which
-  // persona is loaded, and that changes under us.
+  // Accepts an array directly or a thunk when sections must be computed dynamically.
   get sections(): RuleSection[] {
     return this.#sections();
   }
@@ -72,7 +70,7 @@ export class HelpSession {
   }
 }
 
-export function createHelp(sections: () => RuleSection[]): HelpSession {
+export function createHelp(sections: RuleSection[] | (() => RuleSection[])): HelpSession {
   const session = new HelpSession(sections);
   setContext(HELP_KEY, session);
   return session;

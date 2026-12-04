@@ -151,7 +151,7 @@
             <HeaderIconButton
               label="Landing history"
               Icon={History}
-              active={historyOpen}
+              active={section === 'merge' && !recommendationsOpen && historyOpen}
               onclick={onHistory}
             />
           {/if}

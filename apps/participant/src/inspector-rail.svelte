@@ -24,28 +24,19 @@
     type InspectSubject,
     type InspectorViews,
   } from '@csf/platform/ui/inspector';
-  import { FACILITATOR_HINTS } from './facilitator/hints';
-  import type { Facilitator } from './facilitator/facilitator.svelte';
   import type { Fill } from './fill/fill.svelte';
 
-  // The rail as data: ONE InspectorPanel and a view per subject kind. A view is one
-  // component tag, and anything the panel chooses BETWEEN belongs in the map, never
-  // in an `{#if}` here. The selection comes from the session, so nothing is threaded
-  // down to whatever did the selecting.
   type Props = {
     fill: Fill;
-    facilitator: Facilitator;
     /** What this screen reads when nothing is selected.*/
     page: InspectSubject | null;
   };
-  let { fill, facilitator, page }: Props = $props();
+  let { fill, page }: Props = $props();
 
   const inspector = getInspector();
   const selection = $derived(inspector?.selection ?? null);
 
-  // Resolve, never store resolved: a selection carries ids only, so a question or a
-  // chip the workbook no longer has resolves to null rather than to stale data.
-  const workbook = $derived(facilitator.inspectWorkbook);
+  const workbook = $derived(fill.workbook);
   const objective = $derived(
     workbook && selection?.kind === 'objective'
       ? (workbook.objectives.find((item) => item.id === selection.objectiveId) ?? null)
@@ -59,22 +50,14 @@
       ? readingInspection(workbook, selection.readingId)
       : null,
   );
-  // The two personas read different estates: the facilitator's is the merge's estate
-  // of record, the participant's is their own slice. Resolved every render, so
-  // answering a question moves both the marked rung and the backlog.
-  const readWorkbook = $derived(facilitator.active ? workbook : fill.workbook);
-  const readResult = $derived(facilitator.active ? facilitator.result : fill.result);
-  const readParties = $derived(
-    facilitator.active ? facilitator.estateAssessment?.parties ?? [] : fill.allParties,
-  );
+
+  const readWorkbook = $derived(fill.workbook);
+  const readResult = $derived(fill.result);
+  const readParties = $derived(fill.allParties);
   const ladderFloor = $derived(readResult?.overall.floor ?? null);
-  // A question is selectable on both personas' dashboards, so it resolves against the
-  // estate each one reads — a participant has answers of their own and no ledger.
-  const readAnswers = $derived(facilitator.active ? facilitator.inspectAnswers : fill.answers);
-  const readLedger = $derived(facilitator.active ? facilitator.inspectLedger : []);
-  const questionParties = $derived(
-    facilitator.active ? facilitator.inspectParties : fill.allParties,
-  );
+  const readAnswers = $derived(fill.answers);
+  const readLedger: [] = [];
+  const questionParties = $derived(fill.allParties);
   const question = $derived(
     readWorkbook && selection?.kind === 'question'
       ? (readWorkbook.objectives
@@ -83,11 +66,8 @@
       : null,
   );
 
-  // Where a question opens for the live persona: the facilitator's own rail, the
-  // participant's fill surface.
   const openQuestion = (id: string): void => {
-    if (facilitator.active) facilitator.inspectQuestion(id);
-    else fill.openQuestion(id);
+    fill.openQuestion(id);
   };
 </script>
 
@@ -102,7 +82,7 @@
       target={subject.target}
     />
   {:else}
-    <InspectorHint text={FACILITATOR_HINTS.questions} />
+    <InspectorHint text="Select a question to inspect its details." />
   {/if}
 {/snippet}
 
@@ -114,20 +94,17 @@
   />
 {/snippet}
 
-<!-- The facilitator's face of the chip view: nothing to manage here, but a question
-     still opens in this same rail. -->
 {#snippet chipView()}
   <ChipInspection
     inspection={chip}
-    onInspectQuestion={(id) => facilitator.inspectQuestion(id)}
+    onInspectQuestion={openQuestion}
   />
 {/snippet}
 
-<!-- The facilitator's face: nothing to manage here, so no jump. -->
 {#snippet readingView()}
   <ReadingInspection
     inspection={reading}
-    onOpenQuestion={(id) => facilitator.inspectQuestion(id)}
+    onOpenQuestion={openQuestion}
   />
 {/snippet}
 

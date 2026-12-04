@@ -42,7 +42,8 @@ export type LineEntry = Extract<ScanEntry, { kind: 'line' }>;
 export const SCAN_ROOTS: readonly string[] = [
   'packages/platform/src',
   'apps/author/src',
-  'apps/assessment/src',
+  'apps/facilitator/src',
+  'apps/participant/src',
 ];
 
 // Directory names the walk never enters.

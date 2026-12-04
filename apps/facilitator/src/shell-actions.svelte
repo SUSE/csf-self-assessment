@@ -5,31 +5,21 @@
   import BookOpen from '@lucide/svelte/icons/book-open';
   import Download from '@lucide/svelte/icons/download';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
-  import { participantState } from '@csf/platform/participant-storage';
   import { facilitatorState } from '@csf/platform/facilitator-storage';
   import type { Facilitator } from './facilitator/facilitator.svelte';
-  import type { Fill } from './fill/fill.svelte';
   import type { Load } from './load.svelte';
 
-  // The header's actions, a reading of what is loaded: one Load always, the export
-  // the live persona can produce, and Reset. There is no role switch — the file you
-  // Load chooses the persona. Read lives on the stage toolbar beside the other
-  // destinations, not here.
   type Props = {
-    fill: Fill;
     facilitator: Facilitator;
     load: Load;
   };
-  let { fill, facilitator, load }: Props = $props();
+  let { facilitator, load }: Props = $props();
 
   const merge = $derived(facilitator.merge);
   let confirmResetOpen = $state(false);
 
-  // Clears stored participant and facilitator data while keeping the user's
-  // chosen theme and palette preferences, then reloads to a clean slate.
   function resetApp(): void {
     try {
-      participantState.clear();
       facilitatorState.clear();
       history.replaceState(null, '');
     } catch {
@@ -40,7 +30,6 @@
 </script>
 
 <Tooltip.Provider delayDuration={300}>
-  <!-- Sniffed by shape: workbook → Facilitator, anything else → the fill flow. -->
   <Tooltip.Root>
     <Tooltip.Trigger
       class={buttonVariants({ variant: 'outline', size: 'icon' })}
@@ -50,30 +39,11 @@
       <BookOpen class="size-4" />
     </Tooltip.Trigger>
     <Tooltip.Content>
-      {load.mode === 'facilitator'
+      {facilitator.active
         ? 'Load a returned partial or workbook-assessment to merge'
-        : load.mode === 'fill'
-          ? 'Load another workbook-assessment or saved assessment'
-          : 'Load a workbook to prepare it, or a workbook-assessment to fill it'}
+        : 'Load a workbook to prepare it, or a workbook-assessment to merge'}
     </Tooltip.Content>
   </Tooltip.Root>
-
-  <!-- Export the partial — the participant, while still filling. -->
-  {#if !facilitator.active && fill.answering}
-    <Tooltip.Root>
-      <Tooltip.Trigger
-        class={buttonVariants({ variant: 'outline', size: 'icon' })}
-        aria-label="Export partial"
-        onclick={() => fill.exportPartial()}
-        disabled={fill.needsName}
-      >
-        <Download class="size-4" />
-      </Tooltip.Trigger>
-      <Tooltip.Content>
-        {fill.needsName ? 'Enter your name on Overview to export' : 'Export partial'}
-      </Tooltip.Content>
-    </Tooltip.Root>
-  {/if}
 
   <!-- Enabled once something has landed and nothing is still under review, so a
      partially decided landing can never be exported. -->
@@ -105,25 +75,23 @@
     >
       <RotateCcw class="size-4" />
     </Tooltip.Trigger>
-    <Tooltip.Content>Reset — clear all stored data and start over</Tooltip.Content>
+    <Tooltip.Content>Reset — clear facilitator data and start over</Tooltip.Content>
   </Tooltip.Root>
 </Tooltip.Provider>
 
-<!-- Unrecoverable unless the work was exported. -->
 <AlertDialog.Root bind:open={confirmResetOpen}>
   <AlertDialog.Content>
     <AlertDialog.Header>
-      <AlertDialog.Title>Reset and clear everything?</AlertDialog.Title>
+      <AlertDialog.Title>Reset facilitator session?</AlertDialog.Title>
       <AlertDialog.Description>
-        This clears all data stored in this browser — your in-progress assessment,
-        any imported workbook, and merge progress across both personas — then
-        reloads to a clean slate. You can't undo this; export anything you want to
-        keep first.
+        This clears all facilitator and merge data stored in this browser. You
+        can't undo this; export your final assessment or workbook-assessment
+        first if you want to keep them.
       </AlertDialog.Description>
     </AlertDialog.Header>
     <AlertDialog.Footer>
       <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
-      <AlertDialog.Action onclick={resetApp}>Reset everything</AlertDialog.Action>
+      <AlertDialog.Action onclick={resetApp}>Reset facilitator</AlertDialog.Action>
     </AlertDialog.Footer>
   </AlertDialog.Content>
 </AlertDialog.Root>

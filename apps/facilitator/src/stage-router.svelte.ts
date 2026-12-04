@@ -1,31 +1,32 @@
-// Browser Back/Forward: the live state read OUT as a StageView, a popped one
-// written back IN. The codec is the pure `stage-view.ts`; this is the half that
-// touches the personas. It also owns the two navigations that must REPLACE before
-// they push, since both are statements about what the entry Back returns to.
+// Browser Back/Forward: the live state read OUT as a FacilitatorStageView, a popped one
+// written back IN.
 import { onDestroy } from 'svelte';
 import { NO_HISTORY_VIEW } from '@csf/platform';
 import type { Target } from '@csf/platform';
 import { createViewHistory } from '@csf/platform/view-history';
 import type { InspectorSession } from '@csf/platform/ui/inspector';
 import type { Facilitator } from './facilitator/facilitator.svelte';
-import type { Fill } from './fill/fill.svelte';
-import { facilitatorScreenKey, isStageView, sameStageView, type StageView } from './stage-view';
+import {
+  facilitatorScreenKey,
+  isFacilitatorStageView,
+  sameFacilitatorStageView,
+  type FacilitatorStageView,
+} from './stage-view';
 
 type Deps = {
-  fill: Fill;
   facilitator: Facilitator;
   inspector: InspectorSession;
 };
 
 export class StageRouter {
   readonly #deps: Deps;
-  readonly #history: ReturnType<typeof createViewHistory<StageView>>;
+  readonly #history: ReturnType<typeof createViewHistory<FacilitatorStageView>>;
   #lastScreen: string | null = null;
 
   // Snapshotted, not the raw proxy: history.state is structured-cloned, and a
   // `$state` proxy throws DataCloneError there.
-  get view(): StageView {
-    const { fill, facilitator, inspector } = this.#deps;
+  get view(): FacilitatorStageView {
+    const { facilitator, inspector } = this.#deps;
     if (facilitator.active) {
       return {
         stage: 'facilitator',
@@ -35,26 +36,18 @@ export class StageRouter {
         overlay: facilitator.overlay?.kind ?? null,
       };
     }
-    if (fill.workbook === null) return { stage: 'empty' };
-    return {
-      stage: 'fill',
-      view: fill.mode,
-      section: fill.section,
-      focus: fill.focusId,
-      maximised: fill.maximisedTile,
-    };
+    return { stage: 'empty' };
   }
 
   constructor(deps: Deps) {
     this.#deps = deps;
-    this.#history = createViewHistory<StageView>(
+    this.#history = createViewHistory<FacilitatorStageView>(
       (v) => this.#apply(v),
-      sameStageView,
-      isStageView,
+      sameFacilitatorStageView,
+      isFacilitatorStageView,
     );
     onDestroy(() => this.#history.destroy());
-    // The facilitator path pushes only when the SCREEN changes and replaces
-    // otherwise; every coordinate of the fill stage IS a screen, so it always pushes.
+
     $effect(() => {
       const view = this.view;
       if (view.stage !== 'facilitator') {
@@ -71,14 +64,10 @@ export class StageRouter {
     });
   }
 
-  // Every load calls this: Back must not return to a view that referenced the
-  // artifact just discarded.
   baseline(): void {
     this.#history.baseline(this.view);
   }
 
-  // The scroll is captured into the LIST entry before the detail entry is pushed,
-  // so Back returns to where the reader actually was.
   openLanding(id: string, scroll: number): void {
     const { facilitator } = this.#deps;
     const base = facilitator.merge.historySnapshot() ?? NO_HISTORY_VIEW;
@@ -92,8 +81,6 @@ export class StageRouter {
     facilitator.merge.history = { ...base, landing: id, scroll, record: null };
   }
 
-  // The entry Back returns to must already name the panel, so it is replaced
-  // before the section change pushes the Questions entry (the openLanding pattern).
   inspectFromLanding(questionId: string, target: Target): void {
     const { facilitator, inspector } = this.#deps;
     const unitTarget: Target = $state.snapshot(target);
@@ -113,14 +100,8 @@ export class StageRouter {
     facilitator.section = 'questions';
   }
 
-  #apply(v: StageView): void {
-    const { fill, facilitator, inspector } = this.#deps;
-    if (v.stage === 'fill') {
-      fill.mode = v.view;
-      fill.section = v.section;
-      fill.focusId = v.focus;
-      fill.maximisedTile = v.maximised;
-    }
+  #apply(v: FacilitatorStageView): void {
+    const { facilitator, inspector } = this.#deps;
     if (v.stage === 'facilitator') {
       facilitator.section = v.section;
       if (v.overlay === 'recommendations') facilitator.openRecommendations();

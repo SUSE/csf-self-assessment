@@ -152,13 +152,14 @@ Release tags must follow semantic versioning and start with `v` (for example, `v
 
 When you push a version tag, the Release workflow runs automatically. It executes these steps:
 1. Validates the code quality and licences.
-2. Builds the three offline applications with `pnpm build`:
-   - `apps/assessment/dist/assessment.html`
+2. Builds the four offline applications with `pnpm build`:
    - `apps/author/dist/author.html`
+   - `apps/facilitator/dist/facilitator.html`
+   - `apps/participant/dist/participant.html`
    - `apps/migrator/dist/migrator.html`
 3. Checks that all built files contain zero external network requests with `pnpm check:offline`.
 4. Creates a new GitHub release with generated release notes from merged PRs and commit messages.
-5. Attaches the three standalone HTML applications and the canonical JSON schema (`tools/csf-workbook.schema.json`) to the release.
+5. Attaches the four standalone HTML applications and the canonical JSON schema (`tools/csf-workbook.schema.json`) to the release.
 
 ### Manual Execution (workflow_dispatch)
 

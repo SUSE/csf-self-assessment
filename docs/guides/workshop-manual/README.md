@@ -31,10 +31,11 @@ Cloud infrastructure is only the first domain. Asking who controls a technology,
 
 Separating the instrument from the assessment is what makes the results usable. The instrument is fixed for the day, so the room argues about facts instead of wording. And because every organization using that version answers the same questions, the numbers can be compared: against your own estate a year later, and against anyone else who assessed the same domain.
 
-The split runs all the way down to the software. There are two standalone tools, downloaded and run offline:
+The split runs all the way down to the software. There are standalone tools, downloaded and run offline:
 
-- CSF Author writes an instrument for a domain. It is used once per instrument, long before any workshop.
-- CSF Assessment runs an assessment against one estate. It covers the whole workshop: setup, filling, merging and the readout.
+- CSF Author (`author.html`) writes an instrument for a domain. It is used once per instrument, long before any workshop.
+- CSF Facilitator (`facilitator.html`) runs the facilitator workflow: setup, party seeding, merging participant partials, and the readout.
+- CSF Participant (`participant.html`) runs the participant workflow: claims, ladder answering, and evidence collection.
 
 Neither tool carries a vendor's questions of its own. SUSE authored the cloud instrument this manual ships with, along with the recommendations inside it, and section 6 says how that is disclosed. Anyone can author an instrument for their own domain with the same tools.
 
