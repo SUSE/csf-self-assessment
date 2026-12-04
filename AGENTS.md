@@ -9,6 +9,21 @@ Offline, browser-native toolkit (Author, Assessment, Migrator) adapting the Euro
 3. **Data model**: Canonical schema is v2.0 (`scope: 'dimension' | 'party'`). Data operations are immutable; merge records use an append-only ledger.
 4. **Style & Language**: British English spelling (`organisation`, `behaviour`, `colour`). Simplified Technical English (ASD-STE100); no semicolons in user-facing text. Conventional Commits (`feat`, `fix`, `docs`, etc.).
 5. **UI & State**: Svelte 5 runes (`$state`, `$derived`, `$props`).
+6. **Concurrent Jobs & Git Worktrees**: When making codebase modifications, agents MUST use Git worktrees to avoid clashes and race conditions with concurrent jobs. Every worktree MUST be created in an isolated subdirectory under the `.git-worktrees/` root directory (e.g. `.git-worktrees/<task-or-branch-name>`).
+
+## Concurrent Work & Git Worktrees
+
+To prevent file collisions, branch interference, and build artifact clashes across concurrent agent jobs:
+
+1. **Worktree Location**: Always create worktrees inside a dedicated subdirectory under `.git-worktrees/` at the repository root:
+   ```bash
+   git worktree add .git-worktrees/<task-or-branch-name> -b <task-or-branch-name>
+   ```
+2. **Execution & Isolation**: Switch into that worktree directory and execute all edits, dependency installations, builds, and test runs there (`cd .git-worktrees/<task-or-branch-name>`). Never make concurrent modifications directly in the primary workspace checkout.
+3. **Cleanup**: Once the task is completed and changes are integrated/committed:
+   ```bash
+   git worktree remove .git-worktrees/<task-or-branch-name>
+   ```
 
 ## Common Commands
 
