@@ -14,7 +14,7 @@ export const buttonVariants = tv({
     variant: {
       default: 'bg-primary text-primary-foreground [a]:hover:bg-primary/80',
       outline:
-        'border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
+        'border border-foreground/35 bg-background hover:bg-muted hover:text-foreground hover:border-foreground/60 shadow-2xs aria-expanded:bg-muted aria-expanded:text-foreground dark:border-foreground/40 dark:bg-input/30 dark:hover:bg-input/50 dark:hover:border-foreground/70',
       secondary:
         'bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
       ghost:

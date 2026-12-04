@@ -90,7 +90,7 @@
         (workbook?.recommendations.length ?? 0) > 0
           ? () => facilitator.openRecommendations()
           : undefined}
-        historyOpen={facilitator.merge.history !== null}
+        historyOpen={section === 'merge' && overlay === null && facilitator.merge.history !== null}
         onHistory={facilitator.merge.ledger.length > 0
           ? () => facilitator.openHistory()
           : undefined}
@@ -111,7 +111,7 @@
         estate={facilitator.estate}
         parties={facilitator.parties}
         onEstate={(v) => (facilitator.estate = v)}
-        onParties={(p) => (facilitator.parties = p)}
+        onParties={(p) => facilitator.setParties(p)}
         onExport={(estate, seeded) => facilitator.exportWorkbookAssessment(estate, seeded)}
       />
     {:else if section === 'parties'}
@@ -119,8 +119,8 @@
      reflection that says where. -->
       <PartyRoster
         {workbook}
-        parties={facilitator.parties}
-        onEdit={() => facilitator.goToSection('setup')}
+        parties={facilitator.inspectParties}
+        onEdit={facilitator.sections.includes('setup') ? () => facilitator.goToSection('setup') : undefined}
         editLabel="Edit in Setup"
       />
     {:else if section === 'merge'}

@@ -58,8 +58,9 @@ jobs:
           fi
 
           ASSETS=(
-            "apps/assessment/dist/assessment.html"
             "apps/author/dist/author.html"
+            "apps/facilitator/dist/facilitator.html"
+            "apps/participant/dist/participant.html"
             "apps/migrator/dist/migrator.html"
             "tools/csf-workbook.schema.json"
           )

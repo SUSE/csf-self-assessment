@@ -43,8 +43,8 @@ Do NOT load unnecessary files or whole directories. Match the user's intent to t
 | **Workbook authoring & schema** (questions, ladders, rungs, dimensions, strata, roles, materiality) | `docs/authoring.md` | `packages/platform/src/schema/workbook.ts`<br>`packages/platform/src/schema/workbook-rules.ts`<br>`packages/platform/src/author/` |
 | **AI authoring & workbook validation** (canonical agent skill source, validator CLI, JSON schema, prompt helper) | `tools/skill/SKILL.md` | `tools/skill/scripts/validate-workbook.mjs`<br>`tools/validate-workbook.mjs`<br>`tools/export-schema.mjs`<br>`tools/csf-workbook.schema.json`<br>`apps/author/src/shell-actions.svelte` |
 | **Scoring engine & analytics** (SEAL floor min calculation, Sovereignty Score 0–100, unknown counts) | `docs/scoring.md` | `packages/platform/src/score-engine/types.ts`<br>`packages/platform/src/score-engine/objectives.ts`<br>`packages/platform/src/analytics/` |
-| **Assessment & Participant workflow** (claims, units, answering, nobody-knows, doesn't-apply) | `docs/assessment-flow.md` | `packages/platform/src/assessment/`<br>`packages/platform/src/schema/assessment.ts`<br>`apps/assessment/src/fill/` |
-| **Merge, landing & clash resolution** (divergence, gap, depth, applicability, append-only ledger) | `docs/assessment-flow.md` (Step 3) | `packages/platform/src/merge/clash-types.ts`<br>`packages/platform/src/merge/ledger.ts`<br>`packages/platform/src/merge/land.ts`<br>`apps/assessment/src/facilitator/` |
+| **Assessment & Participant workflow** (claims, units, answering, nobody-knows, doesn't-apply) | `docs/assessment-flow.md` | `packages/platform/src/assessment/`<br>`packages/platform/src/schema/assessment.ts`<br>`apps/participant/src/fill/` |
+| **Merge, landing & clash resolution** (divergence, gap, depth, applicability, append-only ledger) | `docs/assessment-flow.md` (Step 3) | `packages/platform/src/merge/clash-types.ts`<br>`packages/platform/src/merge/ledger.ts`<br>`packages/platform/src/merge/land.ts`<br>`apps/facilitator/src/facilitator/` |
 | **Schema migrations** (legacy v1 `grain` → canonical v2 `scope`) | `tools/migrate.mjs` | `packages/platform/src/migrate/` |
 | **UI components, themes & design tokens** (OKLCH palettes, brand tokens, shared widgets) | `packages/platform/DESIGN.md` | `packages/platform/src/ui/`<br>`packages/platform/src/ui/theme.css`<br>`apps/*/src/app.css` |
 | **Workshop operations & facilitation** (manual, checklists, room agendas) | `docs/guides/workshop-manual/README.md` | `docs/guides/what-it-is/README.md` |
@@ -53,7 +53,8 @@ Do NOT load unnecessary files or whole directories. Match the user's intent to t
 ## Repository Layout
 
 - `apps/author`: Svelte 5 application for authoring instruments and test estates.
-- `apps/assessment`: Svelte 5 application for participant filling and facilitator merging.
+- `apps/facilitator`: Svelte 5 application for workshop facilitation, estate preparation, merging, and readout.
+- `apps/participant`: Svelte 5 application for participant claims, answering, and evidence collection.
 - `apps/migrator`: Svelte 5 application for offline v1-to-v2 schema migrations.
 - `packages/platform`: Schemas, domain engines (scoring, merge, author, analytics), and shared UI.
 - `docs/`: Conceptual guides, technical references, and workshop manuals.

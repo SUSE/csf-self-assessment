@@ -10,7 +10,7 @@ import {
   workbookAssessmentOf,
   NO_HISTORY_VIEW,
 } from '@csf/platform';
-import type { Answer, Assessment, Landing, Party, TileId, Workbook } from '@csf/platform';
+import type { Answer, Assessment, Landing, Party, TileId, Workbook, WorkbookAssessment } from '@csf/platform';
 import { saveJsonFile } from '@csf/platform/file-io';
 import { facilitatorState, type FacilitatorState } from '@csf/platform/facilitator-storage';
 import {
@@ -51,11 +51,12 @@ export class Facilitator {
 
   // This persona is the one rendered — the loaded ARTIFACT decides, there is no
   // role switch.
-  active = $derived(this.workbook !== null);
+  active = $derived(this.workbook !== null || this.merge.active);
 
-  // Once the merge anchor exists Setup is behind us, so its tab drops out.
+  // Setup remains available until partial responses have actually landed into the
+  // estate base, or when opening a finalized assessment of record.
   sections = $derived<FacilitatorSection[]>(
-    this.merge.workbookAssessment !== null
+    this.merge.landed || this.answers.length > 0
       ? FACILITATOR_SECTIONS.filter((s) => s !== 'setup')
       : [...FACILITATOR_SECTIONS],
   );
@@ -154,8 +155,28 @@ export class Facilitator {
     this.section = 'setup';
   }
 
-  // The estate of RECORD, read-only: its embedded workbook, roster, answers and
-  // ledger become the inspect context. Never starts a merge.
+  // Enter merge from a workbook-assessment anchor (standalone or derived from a partial).
+  enterMerge(wa: WorkbookAssessment, incoming: Assessment | null): void {
+    this.clear();
+    this.workbook = wa.workbook;
+    this.estate = wa.meta.estate;
+    this.parties = wa.parties;
+    this.workbookAssessmentId = wa.meta.id;
+    this.section = incoming !== null ? 'merge' : 'setup';
+    this.merge.start(wa, incoming);
+  }
+
+  // Update parties from Setup, synchronizing the merge base roster if no partials have landed yet.
+  setParties(parties: Party[]): void {
+    this.parties = parties;
+    if (this.merge.base && this.merge.ledger.length === 0) {
+      this.merge.base.parties = parties;
+    }
+  }
+
+  // The estate of RECORD: its embedded workbook, roster, answers and
+  // ledger become the inspect context, and restores merge state so historical
+  // landings can be viewed and new partials landed.
   enterFinalized(assessment: Assessment): void {
     this.clear();
     this.workbook = assessment.workbook;
@@ -165,6 +186,7 @@ export class Facilitator {
     this.ledger = assessment.ledger;
     this.workbookAssessmentId = assessment.meta.workbookAssessment;
     this.section = 'questions';
+    this.merge.restoreFromFinalized(assessment);
   }
 
   // Moving section drops the selection: each page inspects its own things, so a
@@ -173,13 +195,14 @@ export class Facilitator {
     this.section = section;
     this.overlay = null;
     this.#inspector.clear();
-    if (section === 'merge') this.merge.history = null;
+    this.merge.history = null;
   }
 
   // The vendor page. Idempotent, like the merge ledger's: pressing it while it is
   // open keeps showing it, and Dashboard beside it is the way back.
   openRecommendations(): void {
     this.overlay = { kind: 'recommendations' };
+    this.merge.history = null;
   }
 
   // Print the Report over the estate of record — a request, not a view: the

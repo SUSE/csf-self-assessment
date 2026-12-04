@@ -317,8 +317,17 @@ export type {
   ReportStamp,
 } from './report';
 
-export { decideLoad } from './load';
-export type { LoadMode, LoadOutcome, LoadInput, ConfirmCopy } from './load';
+export { decideLoad, decideParticipantLoad, decideFacilitatorLoad } from './load';
+export type {
+  LoadMode,
+  LoadOutcome,
+  LoadInput,
+  ConfirmCopy,
+  ParticipantLoadInput,
+  ParticipantLoadOutcome,
+  FacilitatorLoadInput,
+  FacilitatorLoadOutcome,
+} from './load';
 
 export { evaluate } from './score-engine';
 export type {

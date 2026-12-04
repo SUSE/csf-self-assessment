@@ -22,7 +22,7 @@
   bind:ref
   data-slot="radio-group-item"
   class={cn(
-    'peer relative flex aspect-square size-4 shrink-0 cursor-pointer rounded-full border border-input outline-none transition-colors',
+    'peer relative flex aspect-square size-4 shrink-0 cursor-pointer rounded-full border border-primary bg-background shadow-xs outline-none transition-colors hover:border-primary/80',
     'after:absolute after:-inset-x-3 after:-inset-y-2',
     'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50',
     'data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground',

@@ -1147,15 +1147,12 @@
 /* ---- Instrument (.theme-instrument) -----------------------------------------
  * A cockpit for the facilitator, for whom the dashboard is the working surface.
  * Radius 0.25rem, a near-flat shadow ramp that reads as a 1px seat rather than a
- * lift, true Fog as the recess (one hard step off White instead of a soft one),
- * and — the move that makes it — a PINE RAIL IN LIGHT MODE. Pine is an
- * allowlisted background, so the chrome can be brand-dark while the working
- * surface stays white, which is what makes a dense screen read as an instrument
- * frame rather than a document.
+ * lift, true Fog as the recess (one hard step off White instead of a soft one).
+ * In light mode, the rail uses White to ensure high contrast for inspector content,
+ * while dark mode uses a deep Pine frame.
  *
  * Jungle keeps the action and the ramp, exactly as the default pair has it; what
- * changes is everything around them, so the green has more room. The rail's ring
- * is Mint, because a Jungle ring on Pine is not the 3:1 a focus indicator owes. */
+ * changes is everything around them, so the green has more room. */
 .theme-instrument {
   --seal-hue: 157.20318; /* exact Jungle #30ba78 hue, which is --primary — ADR-0014 */
   --radius: 0.25rem;
@@ -1182,14 +1179,14 @@
   --chart-3: oklch(0.71630244 0.14117304 357.38882); /* product magenta #e87ba4 */
   --chart-4: oklch(0.43314506 0.16713562 283.62447); /* product violet #4a3aa7 */
   --chart-5: oklch(0.62256529 0.19091315 24.91243); /* product red #e34948 */
-  --sidebar: oklch(0.28851368 0.04373181 180.67524); /* PINE RAIL IN LIGHT MODE — the cockpit chrome */
-  --sidebar-foreground: oklch(0.95213084 0 0); /* Fog on Pine — 12.1:1 */
+  --sidebar: oklch(1 0 0); /* White rail — ensures high contrast for inspector content in light mode */
+  --sidebar-foreground: oklch(0.28851368 0.04373181 180.67524); /* Pine on White — 12.1:1 */
   --sidebar-primary: oklch(0.700846 0.151227 157.20318); /* Jungle */
   --sidebar-primary-foreground: oklch(0.28851368 0.04373181 180.67524); /* Pine */
-  --sidebar-accent: color-mix(in oklab, #0c322c 82%, white); /* Pine lifted, for the active rail row */
-  --sidebar-accent-foreground: oklch(0.95213084 0 0); /* Fog */
-  --sidebar-border: color-mix(in oklab, #0c322c 72%, white);
-  --sidebar-ring: oklch(0.87453265 0.09766297 170.91162); /* Mint — the ring has to read on the Pine rail */
+  --sidebar-accent: color-mix(in oklab, #0c322c 8%, white); /* Pine wash */
+  --sidebar-accent-foreground: oklch(0.28851368 0.04373181 180.67524); /* Pine */
+  --sidebar-border: oklch(0.89249842 0.00172608 325.59167); /* Fog ramp #dcdbdc */
+  --sidebar-ring: oklch(0.700846 0.151227 157.20318); /* Jungle */
 
   --shadow-2xs: 0 1px rgb(0 0 0 / 0.04);
   --shadow-xs: 0 1px rgb(0 0 0 / 0.05);

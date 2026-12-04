@@ -23,11 +23,11 @@ import type {
 import { ASSESSMENT_SECTIONS, type AssessmentSection } from '@csf/platform/ui/assessment-toolbar';
 import { saveJsonFile } from '@csf/platform/file-io';
 import { participantState, type ParticipantState } from '@csf/platform/participant-storage';
-import type { StageView } from '../stage-view';
+import type { ParticipantStageView } from '../stage-view';
 
-type RestoredView = Extract<StageView, { stage: 'fill' }> | null;
+type RestoredView = Extract<ParticipantStageView, { stage: 'fill' }> | null;
 
-export type FillMode = Extract<StageView, { stage: 'fill' }>['view'];
+export type FillMode = Extract<ParticipantStageView, { stage: 'fill' }>['view'];
 
 export class Fill {
   workbook = $state<Workbook | null>(null);

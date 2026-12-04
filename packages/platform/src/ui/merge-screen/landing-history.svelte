@@ -87,7 +87,7 @@
         Landing history will appear here after the first reviewed partial is added to the estate
         base.
       </p>
-      <Button variant="outline" onclick={onAddPartial} aria-label="Add partial">Add partial</Button>
+      <Button variant="outline" class="border-foreground/50 hover:border-foreground dark:border-foreground/60 dark:hover:border-foreground shadow-xs font-medium" onclick={onAddPartial} aria-label="Add partial">Add partial</Button>
     </Panel>
   {:else if screen.kind === 'detail'}
     <LandingDetail

@@ -12,6 +12,7 @@ import {
   reviewSummary,
   upsertPartyDecision,
   upsertResolution,
+  workbookAssessmentOf,
 } from '@csf/platform';
 import type {
   Assessment,
@@ -121,6 +122,22 @@ export class Merge {
     this.ledger = [];
     this.#clearReview();
     this.incoming = incoming;
+  }
+
+  // Restore the merge state and ledger from a finalized assessment so that historical
+  // landings can be inspected and new partials can be merged onto the existing record.
+  restoreFromFinalized(assessment: Assessment): void {
+    const wa = workbookAssessmentOf({
+      workbook: assessment.workbook,
+      estate: assessment.meta.estate,
+      parties: assessment.parties,
+      id: assessment.meta.workbookAssessment,
+      createdAt: assessment.ledger[0]?.at ?? nowInstant(),
+    });
+    this.workbookAssessment = wa;
+    this.base = { parties: assessment.parties, answers: assessment.answers };
+    this.ledger = [...assessment.ledger];
+    this.#clearReview();
   }
 
   receive(partial: Assessment): void {

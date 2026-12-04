@@ -3,7 +3,13 @@ import { WorkbookSchema } from '../schema';
 import type { Assessment, Party, WorkbookAssessment } from '../schema';
 import { workbookAssessmentOf } from '../setup';
 import { assessmentOf } from '../assessment';
-import { decideLoad, type LoadInput } from './index';
+import {
+  decideLoad,
+  decideParticipantLoad,
+  decideFacilitatorLoad,
+  type LoadInput,
+  type FacilitatorLoadInput,
+} from './index';
 
 const wb = WorkbookSchema.parse({
   meta: { id: 'w', version: '1', title: 'W' },
@@ -326,5 +332,178 @@ describe('decideLoad — the artifact + mode choose the action', () => {
         message: 'Refusing “legacy-workbook.json”: this file uses the legacy schema format (v1.0). Use migrator.html to upgrade it to “2.0”.',
       });
     });
+  });
+});
+
+describe('decideParticipantLoad — dedicated participant decider', () => {
+  it('accepts workbook-assessment without confirm when not loaded', () => {
+    const out = decideParticipantLoad({ data: wa, name: 'f.json', loaded: false });
+    expect(out.kind).toBe('fill-workbook-assessment');
+    if (out.kind !== 'fill-workbook-assessment') throw new Error('unreachable');
+    expect(out.wa).toEqual(wa);
+    expect(out.confirm).toBeNull();
+  });
+
+  it('accepts workbook-assessment with confirm when already loaded', () => {
+    const out = decideParticipantLoad({ data: wa, name: 'f.json', loaded: true });
+    expect(out.kind).toBe('fill-workbook-assessment');
+    if (out.kind !== 'fill-workbook-assessment') throw new Error('unreachable');
+    expect(out.confirm).not.toBeNull();
+    expect(out.confirm?.action).toBe('Discard & load');
+  });
+
+  it('accepts partial assessment without confirm when not loaded', () => {
+    const out = decideParticipantLoad({ data: partial, name: 'f.json', loaded: false });
+    expect(out.kind).toBe('fill-assessment');
+    if (out.kind !== 'fill-assessment') throw new Error('unreachable');
+    expect(out.assessment).toEqual(partial);
+    expect(out.confirm).toBeNull();
+  });
+
+  it('accepts partial assessment with confirm when already loaded', () => {
+    const out = decideParticipantLoad({ data: partial, name: 'f.json', loaded: true });
+    expect(out.kind).toBe('fill-assessment');
+    if (out.kind !== 'fill-assessment') throw new Error('unreachable');
+    expect(out.confirm?.action).toBe('Discard & load');
+  });
+
+  it('accepts finalized assessment (to read)', () => {
+    const out = decideParticipantLoad({ data: finalized, name: 'f.json', loaded: false });
+    expect(out.kind).toBe('fill-assessment');
+  });
+
+  it('rejects a bare workbook with explicit guidance', () => {
+    const out = decideParticipantLoad({ data: wb, name: 'f.json', loaded: false });
+    expect(out).toEqual({
+      kind: 'error',
+      message: '“f.json” is a raw workbook. Participants require a workbook-assessment file configured by the facilitator.',
+    });
+  });
+
+  it('refuses version mismatches', () => {
+    const doctored = { ...wa, meta: { ...wa.meta, workbookId: 'nope' } };
+    const out = decideParticipantLoad({ data: doctored, name: 'f.json', loaded: false });
+    expect(out.kind).toBe('error');
+    if (out.kind !== 'error') throw new Error('unreachable');
+    expect(out.message).toContain('Version mismatches');
+  });
+
+  it('refuses legacy files', () => {
+    const legacy = {
+      meta: { id: 'w', version: '1', title: 'W' },
+      sealLevels: [{ seal: 0, name: 'S0', description: 'd' }],
+      dimensions: [{ id: 'compute', name: 'Compute', critical: true }],
+      roles: [{ id: 'LEG', name: 'Legal' }],
+      parties: [{ id: 'institution', name: 'Institution', kind: 'assessed' }],
+      objectives: [
+        {
+          id: 'O1',
+          name: 'One',
+          weight: 100,
+          questions: [
+            { id: 'q1', grain: 'party', text: 't', role: 'LEG', defaultMateriality: 'material', ladder: [{ id: 'c1', description: 'r', points: 0, seal: 0 }] },
+          ],
+        },
+      ],
+    };
+    const out = decideParticipantLoad({ data: legacy, name: 'legacy.json', loaded: false });
+    expect(out.kind).toBe('error');
+    if (out.kind !== 'error') throw new Error('unreachable');
+    expect(out.message).toContain('migrator.html');
+  });
+});
+
+describe('decideFacilitatorLoad — dedicated facilitator decider', () => {
+  function decideFac(data: unknown, loaded = false, merge?: FacilitatorLoadInput['merge']) {
+    return decideFacilitatorLoad({
+      data,
+      name: 'f.json',
+      loaded,
+      merge: merge ?? { active: false, wa: null, incoming: null },
+      now: NOW,
+    });
+  }
+
+  it('accepts a bare workbook without confirm when empty', () => {
+    const out = decideFac(wb, false);
+    expect(out.kind).toBe('facilitator-workbook');
+    if (out.kind !== 'facilitator-workbook') throw new Error('unreachable');
+    expect(out.workbook).toEqual(wb);
+    expect(out.confirm).toBeNull();
+  });
+
+  it('accepts a bare workbook with confirm when already loaded', () => {
+    const out = decideFac(wb, true);
+    expect(out.kind).toBe('facilitator-workbook');
+    if (out.kind !== 'facilitator-workbook') throw new Error('unreachable');
+    expect(out.confirm?.title).toBe('Replace the workbook?');
+  });
+
+  it('accepts workbook-assessment to start merge without confirm when empty', () => {
+    const out = decideFac(wa, false);
+    expect(out.kind).toBe('merge-start');
+    if (out.kind !== 'merge-start') throw new Error('unreachable');
+    expect(out.wa).toEqual(wa);
+    expect(out.incoming).toBeNull();
+    expect(out.confirm).toBeNull();
+  });
+
+  it('accepts workbook-assessment with confirm when already loaded', () => {
+    const out = decideFac(wa, true);
+    expect(out.kind).toBe('merge-start');
+    if (out.kind !== 'merge-start') throw new Error('unreachable');
+    expect(out.confirm?.title).toBe('Start merging?');
+  });
+
+  it('starts a merge from a returned partial', () => {
+    const out = decideFac(partial, false);
+    expect(out.kind).toBe('merge-start');
+    if (out.kind !== 'merge-start') throw new Error('unreachable');
+    expect(out.wa.meta.id).toBe(partial.meta.workbookAssessment);
+    expect(out.incoming).toEqual(partial);
+  });
+
+  it('adds a partial to an active merge under review', () => {
+    const out = decideFac(partial, true, { active: true, wa, incoming: null });
+    expect(out.kind).toBe('merge-review');
+    if (out.kind !== 'merge-review') throw new Error('unreachable');
+    expect(out.partial).toEqual(partial);
+  });
+
+  it('refuses a partial while one is already under review', () => {
+    const under = assessmentOf(wb, 'Acme', parties, [], {
+      kind: 'partial',
+      workbookAssessment: 'wa-1',
+      participant: { name: 'Alex' },
+      claims: [],
+      partiesAdded: [],
+    });
+    const out = decideFac(partial, true, { active: true, wa, incoming: under });
+    expect(out.kind).toBe('error');
+    if (out.kind !== 'error') throw new Error('unreachable');
+    expect(out.message).toContain('Alex');
+  });
+
+  it('opens a finalized assessment as estate of record', () => {
+    const out = decideFac(finalized, false);
+    expect(out.kind).toBe('facilitator-finalized');
+    if (out.kind !== 'facilitator-finalized') throw new Error('unreachable');
+    expect(out.assessment).toEqual(finalized);
+    expect(out.confirm).toBeNull();
+  });
+
+  it('opens a finalized assessment with confirm when already loaded', () => {
+    const out = decideFac(finalized, true);
+    expect(out.kind).toBe('facilitator-finalized');
+    if (out.kind !== 'facilitator-finalized') throw new Error('unreachable');
+    expect(out.confirm?.title).toBe('Open the finalized assessment?');
+  });
+
+  it('refuses version mismatch on finalized assessment', () => {
+    const doctored = { ...finalized, meta: { ...finalized.meta, workbookVersion: '9.9.9' } };
+    const out = decideFac(doctored, false);
+    expect(out.kind).toBe('error');
+    if (out.kind !== 'error') throw new Error('unreachable');
+    expect(out.message).toContain('Version mismatches are not opened.');
   });
 });

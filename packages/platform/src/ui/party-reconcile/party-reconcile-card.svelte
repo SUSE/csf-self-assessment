@@ -138,7 +138,7 @@
               class="mt-0.5"
               onclick={() => choose(option.key)}
             />
-            <Label for={rowId(option.key)} class="text-sm font-normal text-foreground">
+            <Label for={rowId(option.key)} class="cursor-pointer text-sm font-normal text-foreground">
               {option.label}
             </Label>
           </div>
